@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   // ===== TYPEWRITER EFFECT =====
-  const textArray = ["Web Developer", "Designer", "Tech Student", "UI / UX Learner"];
+  const textArray = ["Web Developer", "Designer", "Tech Student", "IT Student"];
   let index = 0, charIndex = 0;
   const typingSpan = document.querySelector(".typing-text span");
 
@@ -65,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (activeLink) activeLink.classList.add('active');
       }
     });
+
+    // Update page nav arrows visibility on scroll
+    updateNavVisibility();
   });
 
   // ===== SCROLL REVEAL =====
@@ -121,4 +124,69 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // ===== PAGE NAVIGATION ARROWS =====
+  const pageNav = document.querySelector('.page-nav');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const sectionIds = ['home', 'education', 'achievements', 'skills', 'experience', 'contact'];
+
+  function getCurrentSectionIndex() {
+    const scrollPos = window.scrollY + 70; // offset for fixed header
+    for (let i = sectionIds.length - 1; i >= 0; i--) {
+      const section = document.getElementById(sectionIds[i]);
+      if (section && section.offsetTop <= scrollPos) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  function updateNavVisibility() {
+    const currentIndex = getCurrentSectionIndex();
+
+    // Show nav only if not on the first section
+    if (currentIndex === 0) {
+      pageNav.style.display = 'none';
+    } else {
+      pageNav.style.display = 'flex';
+    }
+
+    // Disable prev button if first section, disable next if last
+    prevBtn.disabled = (currentIndex === 0);
+    nextBtn.disabled = (currentIndex === sectionIds.length - 1);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    let currentIndex = getCurrentSectionIndex();
+    if (currentIndex > 0) {
+      const prevSection = document.getElementById(sectionIds[currentIndex - 1]);
+      if (prevSection) {
+        window.scrollTo({
+          top: prevSection.offsetTop - 60,
+          behavior: 'smooth'
+        });
+      }
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    let currentIndex = getCurrentSectionIndex();
+    if (currentIndex < sectionIds.length - 1) {
+      const nextSection = document.getElementById(sectionIds[currentIndex + 1]);
+      if (nextSection) {
+        window.scrollTo({
+          top: nextSection.offsetTop - 60,
+          behavior: 'smooth'
+        });
+      }
+    }
+  });
+
+  // Update nav on scroll and resize (to keep in sync)
+  window.addEventListener('scroll', updateNavVisibility);
+  window.addEventListener('resize', updateNavVisibility);
+
+  // Initial check on page load
+  updateNavVisibility();
 });
